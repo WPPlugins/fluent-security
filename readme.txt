@@ -4,7 +4,7 @@ Tags: Login limit, login redirects, xml-rpc, login logs, social logins,
 Requires at least: 5.0
 Tested up to: 6.1
 Requires PHP: 7.0
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,10 @@ Boost Your Website's Security with Login/Signup Security, Two-Factor Email Authe
 - Core Security Enhancement
 - Security Email Notifications
 - Super Fast Solution
-- Restring /wp-admin for low level user roles
+- Restrict /wp-admin for low level user roles
+
+[youtube https://www.youtube.com/watch?v=5t_8rvtrkk4]
+
 
 **🚀 Two-Factor Authentication for Login**
 Ensure secure access to your admin panel with Two-Factor Login via email for high-level user roles like Administrator / Editor. Even if a password gets compromised, only the right person will be able to log in with the additional authentication step.
@@ -54,7 +57,7 @@ As a business owner, it's important to know when high-level users like administr
 **🚀 Super Fast Solution**
 We've built this plugin to be super-fast and simple yet powerful, using the latest technologies like WordPress REST-API, VueJS V3, Vue-Router, and Element-Plus for UI building. We also use custom database tables to store audit logs, so they don't interfere with your default WordPress database tables.
 
-**🚀 Super Fast Solution**
+**🚀 Restrict /wp-admin for low level user roles**
 If you want to restrict /wp-admin access for subscribers or other low level user roles then you can easily enable that and select the user roles that you want to restrict /wp-admin access.
 
 == Why FluentAuth? ==
@@ -154,7 +157,7 @@ Absolutely not! From the very first, We were careful about this. It stores all t
 
 == Changelog ==
 
-= 1.0.1 - Date: Dec 16, 2022 =
+= 1.0.2 - Date: Dec 16, 2022 =
 * Improved UI & UX
 * Added feature to block /wp-admin access and hide admin bar for low-level user roles
 * Fix conflict issue with LearnDash and other wp-users REST-API
