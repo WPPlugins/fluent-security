@@ -74,7 +74,7 @@ class MagicLoginHandler
             </div>
             <div style="display: none" class="fls_magic_login_form">
                 <p class="fls_magic_text">
-                    <?php _e('Enter the email address or username associated with your account, and we will send a direct login url to your inbox.', 'fluent-security'); ?>
+                    <?php _e('Enter the email address or username associated with your account, and we\'ll send a magic link to your inbox.', 'fluent-security'); ?>
                 </p>
                 <label for="fls_magic_logon">
                     <?php _e('Your Email/Username', 'fluent-security'); ?>
@@ -84,7 +84,7 @@ class MagicLoginHandler
                        value="<?php echo wp_create_nonce('fls_magic_send_magic_email'); ?>"/>
                 <div class="fls_magic_submit_wrapper">
                     <button class="button button-primary button-large" id="fls_magic_submit">
-                        <?php _e('Get Login URL', 'fluent-security'); ?>
+                        <?php _e('Continue', 'fluent-security'); ?>
                     </button>
                 </div>
 
@@ -122,7 +122,7 @@ class MagicLoginHandler
             return;
         }
 
-        wp_enqueue_script('fls_magic_url', FLUENT_AUTH_PLUGIN_URL . 'dist/public/fls_login.js', array('jquery'), null, true);
+        wp_enqueue_script('fls_magic_url', FLUENT_AUTH_PLUGIN_URL . 'dist/public/fls_login.js', [], null, true);
 
         wp_localize_script('fls_magic_url', 'fls_magic_login_vars', [
             'ajaxurl'      => admin_url('admin-ajax.php'),
@@ -134,7 +134,7 @@ class MagicLoginHandler
         $this->assetLoaded = true;
     }
 
-    private function isEnabled()
+    public function isEnabled()
     {
         return Helper::getSetting('magic_login') === 'yes';
     }
@@ -142,7 +142,7 @@ class MagicLoginHandler
     public function handleMagicLoginAjax()
     {
         if (!$this->isEnabled()) {
-            wp_send_json_error([
+            wp_send_json([
                 'message' => __('Login via URL is not activated', 'fluent-security')
             ], 423);
         }
@@ -158,7 +158,7 @@ class MagicLoginHandler
             ->count();
 
         if ($existingCount > $loginLimit) {
-            wp_send_json_error([
+            wp_send_json([
                 'message' => sprintf(__('You are trying too much. Please try after %d minutes', 'fluent-security'), $timingMinutes)
             ], 423);
         }
@@ -168,7 +168,7 @@ class MagicLoginHandler
 
         // Verify the nonce now
         if (!wp_verify_nonce($nonce, 'fls_magic_send_magic_email')) {
-            wp_send_json_error(array(
+            wp_send_json(array(
                 'message' => __('Nonce Verification failed. Please try again', 'fluent-security')
             ), 423);
         }
@@ -183,7 +183,7 @@ class MagicLoginHandler
         $canUseMagicLogin = apply_filters('fluent_auth/magic_login_can_use', $this->canUseMagic($user), $user);
 
         if (!$canUseMagicLogin) {
-            wp_send_json_error(array(
+            wp_send_json(array(
                 'message' => __('Sorry, You can not login via magic url. Please use regular login form', 'fluent-security')
             ), 423);
         }
@@ -191,7 +191,12 @@ class MagicLoginHandler
         // Now we have a valid user and let's send the email
         $validity = apply_filters('fluent_auth/default_token_validity', 10, $user);
 
-        $redirect_to = $this->getLoginRedirect($user);
+        if(!empty($_REQUEST['redirect_to']) && filter_var( $_REQUEST['redirect_to'], FILTER_VALIDATE_URL )) {
+            $redirect_to = sanitize_url($_REQUEST['redirect_to']);
+        } else {
+            $redirect_to = $this->getLoginRedirect($user);
+        }
+
 
         $loginUrl = esc_url($this->getMagicLoginUrl($user, $validity, false, $redirect_to));
 
@@ -241,7 +246,7 @@ class MagicLoginHandler
             $message = sprintf(__('We just emailed a magic link to %s. Click the link to sign in.', 'fluent-security'), $user->user_email);
         }
 
-        wp_send_json_success([
+        wp_send_json([
             'heading' => __('Check your inbox', 'fluent-security'),
             'result'  => $result,
             'message' => $message
@@ -368,6 +373,8 @@ class MagicLoginHandler
             return false;
         }
 
+        Helper::setLoginMedia('magic_login');
+
         add_filter('authenticate', array($this, 'allowProgrammaticLogin'), 10, 3);    // hook in earlier than other callbacks to short-circuit them
         $user = wp_signon(array('user_login' => $user->user_login));
         remove_filter('authenticate', array($this, 'allowProgrammaticLogin'), 10, 3);
@@ -384,8 +391,6 @@ class MagicLoginHandler
                     ]);
 
                 Helper::setLoginMedia('magic_login');
-
-                do_action( 'wp_login', $user->user_login, $user );
 
                 if(!wp_doing_ajax()) {
                     if (isset($_GET['force_redirect']) && $_GET['force_redirect'] == 'yes') {

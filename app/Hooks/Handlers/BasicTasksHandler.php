@@ -30,6 +30,61 @@ class BasicTasksHandler
             \FluentAuth\App\Helpers\Helper::cleanUpLogs();
         });
 
+        /*
+         * Maybe Disable Admin Bar
+         */
+        add_filter('show_admin_bar', function ($status) {
+            if (!$status) {
+                return $status;
+            }
+
+            if (is_admin()) {
+                return $status;
+            }
+
+            if (Helper::getSetting('disable_admin_bar') !== 'yes') {
+                return $status;
+            }
+
+            $roles = Helper::getSetting('disable_bar_roles');
+
+            $user = get_user_by('ID', get_current_user_id());
+
+            if (!$user || !$roles) {
+                return $status;
+            }
+
+            if (array_intersect($roles, array_values($user->roles)) && !current_user_can('publish_posts')) {
+                return false;
+            }
+
+            return $status;
+        });
+
+        /*
+        * Maybe Redirect Non-Admin Users
+        */
+        add_action('admin_init', function () {
+
+            if (Helper::getSetting('disable_admin_bar') !== 'yes' || wp_doing_ajax()) {
+                return false;
+            }
+
+            $roles = Helper::getSetting('disable_bar_roles');
+
+            $user = get_user_by('ID', get_current_user_id());
+
+            if (!$user || !$roles) {
+                return false;
+            }
+
+            if (array_intersect($roles, array_values($user->roles)) && !current_user_can('publish_posts')) {
+                wp_safe_redirect(home_url()); // Replace this with the URL to redirect to.
+                exit;
+            }
+
+        }, 100);
+
     }
 
     public function maybeDisableAppPassword($status)
@@ -54,6 +109,7 @@ class BasicTasksHandler
         if (Helper::getSetting('disable_users_rest') === 'yes' && !current_user_can('list_users')) {
             $query['login'] = 'someRandomStringForThis_' . time();
         }
+
         return $query;
     }
 
@@ -62,7 +118,7 @@ class BasicTasksHandler
         if (!empty($request['id']) && Helper::getSetting('disable_users_rest') === 'yes' && !current_user_can('list_users')) {
             return new \WP_Error('permission_error', 'You do not have access to list users. Restriction added from fluent auth plugin');
         }
-        return $user;
+        return $response;
     }
 
     public function maybeAddAdminNotice()
