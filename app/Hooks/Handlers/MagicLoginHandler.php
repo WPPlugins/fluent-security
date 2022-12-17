@@ -59,6 +59,11 @@ class MagicLoginHandler
         if (!$this->isEnabled()) {
             return '';
         }
+
+        if(apply_filters('fluent_auth/will_disable_magic_form', false)) {
+            return '';
+        }
+
         $this->pushAssets();
         ?>
         <div style="display: none;" id="fls_magic_login">

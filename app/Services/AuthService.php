@@ -48,11 +48,12 @@ class AuthService
 
         $setRole = apply_filters('fluent_auth/user_role', $defaultRole);
 
-        $userId = self::registerNewUser($createUserData['username'], $createUserData['password'], $createUserData['email'], [
+        $userId = self::registerNewUser($createUserData['username'], $createUserData['email'], $createUserData['password'], [
             'role'        => $setRole,
             'first_name'  => Arr::get($userData, 'first_name'),
             'last_name'   => Arr::get($userData, 'last_name'),
             'user_url'    => Arr::get($userData, 'user_url'),
+            'full_name'   => Arr::get($userData, 'full_name'),
             'description' => Arr::get($userData, 'description'),
         ]);
 
@@ -119,7 +120,7 @@ class AuthService
         $user = get_user_by('ID', $user->ID);
 
         if ($user) {
-            do_action( 'wp_login', $user->user_login, $user );
+            do_action('wp_login', $user->user_login, $user);
         }
 
         return $user;
@@ -128,7 +129,7 @@ class AuthService
     public static function setStateToken()
     {
         $state = md5(wp_generate_uuid4());
-        setcookie('fs_auth_state', $state, time() + 3600, COOKIEPATH, COOKIE_DOMAIN);  /* expire in 1 hour */
+        setcookie('fs_auth_state', $state, time() + 3600, COOKIEPATH, COOKIE_DOMAIN, is_ssl());  /* expire in 1 hour */
         return $state;
     }
 
