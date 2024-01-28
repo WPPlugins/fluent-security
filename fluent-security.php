@@ -5,7 +5,7 @@ defined('ABSPATH') or die;
 Plugin Name:  FluentAuth - Auth Security Plugin
 Plugin URI:   https://fluentauth.com
 Description:  Super Simple Login / Signup Security and Social Login Plugin for WordPress
-Version:      1.0.5
+Version:      1.0.6
 Author:       Fluent Auth Team
 Author URI:   https://fluentauth.com
 License:      GPLv2 or later
@@ -16,7 +16,7 @@ Domain Path:  /language/
 
 define('FLUENT_AUTH_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('FLUENT_AUTH_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('FLUENT_AUTH_VERSION', '1.0.5');
+define('FLUENT_AUTH_VERSION', '1.0.6');
 
 class FluentAuthPlugin
 {
@@ -45,7 +45,6 @@ class FluentAuthPlugin
 
     private function autoLoad()
     {
-        require_once FLUENT_AUTH_PLUGIN_PATH . 'app/libs/wpfluent/wpfluent.php';
 
         spl_autoload_register(function($class) {
             $match = 'FluentAuth';
@@ -64,6 +63,8 @@ class FluentAuthPlugin
 
             require(trailingslashit($path) . trim($file, '/') . '.php');
         });
+
+        require_once FLUENT_AUTH_PLUGIN_PATH . 'app/Services/DB/wpfluent.php';
 
         add_action('rest_api_init', function () {
             require_once FLUENT_AUTH_PLUGIN_PATH . 'app/Http/routes.php';

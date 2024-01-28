@@ -1,7 +1,7 @@
-<?php namespace FluentAuthDb;
+<?php namespace FluentAuth\App\Services\DB;
 
-use FluentAuthDb\QueryBuilder\QueryBuilderHandler;
-use FluentAuthDb\QueryBuilder\Raw;
+use FluentAuth\App\Services\DB\QueryBuilder\QueryBuilderHandler;
+use FluentAuth\App\Services\DB\QueryBuilder\Raw;
 
 class EventHandler
 {
@@ -63,12 +63,13 @@ class EventHandler
     }
 
     /**
-     * @param QueryBuilderHandler $queryBuilder
+     * @param \FluentAuth\App\Services\DB\src\QueryBuilder\QueryBuilderHandler $queryBuilder
      * @param                     $event
      * @return mixed
      */
     public function fireEvents($queryBuilder, $event)
     {
+        $originalArgs = func_get_args();
         $statements = $queryBuilder->getStatements();
         $tables = isset($statements['tables']) ? $statements['tables'] : array();
 
@@ -84,7 +85,7 @@ class EventHandler
                 $eventId = $event . $table;
 
                 // Fire event
-                $handlerParams = func_get_args();
+                $handlerParams = $originalArgs;
                 unset($handlerParams[1]); // we do not need $event
                 // Add to fired list
                 $this->firedEvents[] = $eventId;
