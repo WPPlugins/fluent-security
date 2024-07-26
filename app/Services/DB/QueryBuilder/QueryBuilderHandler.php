@@ -12,7 +12,7 @@ class QueryBuilderHandler
     protected $container;
 
     /**
-     * @var \FluentAuth\App\Services\DB\src\Connection
+     * @var \FluentAuth\App\Services\DB\Connection
      */
     protected $connection;
 
@@ -40,6 +40,9 @@ class QueryBuilderHandler
      * @var \FluentAuth\App\Services\DB\QueryBuilder\Adapters\BaseAdapter
      */
     protected $adapterInstance;
+
+    protected $adapter;
+    protected $adapterConfig;
 
     /**
      * The PDO fetch parameters to use
