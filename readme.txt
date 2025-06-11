@@ -4,7 +4,7 @@ Tags: Login limit, login redirects, xml-rpc, login logs, social logins
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 7.3
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -173,7 +173,7 @@ Absolutely not! From the very first, We were careful about this. It stores all t
 
 == Changelog ==
 
-= 2.0.1 - Date: Jun 11, 2025 =
+= 2.0.2 - Date: Jun 11, 2025 =
 * Fixed: Login Redirect Issue
 * Fixed Typo on Admin Menu
 * Fixed Styling Issues
